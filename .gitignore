@@ -1,0 +1,15 @@
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+__pycache__/
+yt-dlp.exe
+node_modules/
+helper/out/
+.playwright-cli/
+.env
+.env.*
+!.env.example
+public/assets/aistudio/
+*.mp4
+

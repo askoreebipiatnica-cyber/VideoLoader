@@ -1,0 +1,70 @@
+name: Reset SyncRate History
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Введите точно RESET-SYNCRATE для перезаписи истории main одним коммитом'
+        required: true
+        default: ''
+      delete_tags:
+        description: 'Удалить старые Git-теги (на них могут ссылаться старые коммиты с assets/aistudio)'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Проверка подтверждения
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "RESET-SYNCRATE" ]; then
+            echo "Отмена: нужно ввести точно RESET-SYNCRATE"
+            exit 1
+          fi
+
+      - name: Загрузка актуального состояния main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Предохранитель — проверка отсутствия public/assets/aistudio
+        run: |
+          set -euo pipefail
+          if [ -e "public/assets/aistudio" ] || [ -e "dist/assets/aistudio" ]; then
+            echo "ОШИБКА: папка assets/aistudio всё ещё есть в main. Сначала запушьте чистую ветку."
+            exit 1
+          fi
+          if [ -e "bun.lock" ]; then
+            echo "ОШИБКА: в main всё ещё лежит bun.lock. Удалите его перед сбросом."
+            exit 1
+          fi
+
+      - name: Перезапись main одним чистым коммитом
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout --orphan clean-main
+          git rm -f --ignore-unmatch .github/workflows/reset-syncrate-history.yml
+          git add -A
+          git commit -m "SyncRate v2.0.1"
+          git push --force origin HEAD:refs/heads/main
+
+      - name: Удаление старых тегов (если включено)
+        if: ${{ inputs.delete_tags }}
+        run: |
+          set -euo pipefail
+          git ls-remote --refs --tags origin | awk '{print $2}' | while IFS= read -r ref; do
+            if [ -n "$ref" ]; then
+              git push origin --delete "$ref"
+            fi
+          done

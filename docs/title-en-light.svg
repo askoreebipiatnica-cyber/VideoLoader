@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 112" width="760" height="112" role="img" aria-label="VideoLoader 5.0.0 — browser extension: one-click video downloader">
+  <defs>
+    <linearGradient id="g-light" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1F1E1C"/>
+      <stop offset="100%" stop-color="#4A4843"/>
+    </linearGradient>
+    <linearGradient id="pill-light" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F6F4EF"/>
+      <stop offset="100%" stop-color="#E4E0D8"/>
+    </linearGradient>
+  </defs>
+  <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Inter, Roboto, sans-serif">
+    <text x="342" y="54" text-anchor="middle" font-size="44" font-weight="800" letter-spacing="-1.2" fill="url(#g-light)">VideoLoader</text>
+    <rect x="492" y="21" width="84" height="32" rx="16" fill="url(#pill-light)" stroke="rgba(43,42,40,0.16)" stroke-width="1.2"/>
+    <text x="534" y="42" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="0.4" fill="#237A4B">v5.0.0</text>
+    <text x="380" y="92" text-anchor="middle" font-size="18.5" font-weight="500" letter-spacing="0.2" fill="#5D5A53">Browser extension — one-click video downloader</text>
+  </g>
+</svg>

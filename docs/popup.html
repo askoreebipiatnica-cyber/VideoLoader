@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VideoLoader 5.0.0</title>
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<main class="chassis" id="app" data-state="idle" data-has-hist="0">
+  <!-- Compact Integrated Header -->
+  <header class="hdr">
+    <h1 class="brand">VideoLoader</h1>
+    <div class="hdr-controls">
+      <button type="button" id="settings-btn" class="icon-pill" title="Настройки" aria-label="Настройки" aria-expanded="false" aria-controls="settings-pop">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+
+      <div class="lang-pill">
+        <select id="lang" class="lang-sel" aria-label="Язык" title="Язык">
+          <option value="auto">🌐</option>
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+          <option value="de">DE</option>
+          <option value="zh">中文</option>
+          <option value="kk">KZ</option>
+          <option value="ko">한글</option>
+        </select>
+      </div>
+
+      <div class="theme-well" role="group" aria-label="Тема">
+        <button type="button" data-set-theme="light" title="Светлая" aria-label="Светлая тема">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+        <button type="button" data-set-theme="auto" title="Как в системе" aria-label="Как в системе">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <button type="button" data-set-theme="dark" title="Тёмная" aria-label="Тёмная тема">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tactile Settings Popover (Strictly 2 items: Download Folder + Check Updates) -->
+  <section class="settings-pop" id="settings-pop" hidden aria-label="Настройки">
+    <div class="set-row">
+      <label class="set-label" for="dl-folder" id="lbl-dl-folder">Папка для скачивания</label>
+      <div class="set-folder-row">
+        <div class="input-well set-input">
+          <input id="dl-folder" type="text" placeholder="По умолчанию (Загрузки)" spellcheck="false" autocomplete="off" disabled>
+        </div>
+        <button type="button" id="pick-dir" class="folder-btn" title="Выбрать папку…" aria-label="Выбрать папку…">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+          </svg>
+        </button>
+      </div>
+      <input id="dir-picker" type="file" webkitdirectory directory hidden>
+      <label class="saveas-row" for="save-as">
+        <span class="toggle-wrap sm">
+          <input type="checkbox" id="save-as">
+          <span class="toggle-track" aria-hidden="true">
+            <span class="toggle-knob"></span>
+          </span>
+        </span>
+        <span id="lbl-save-as" class="saveas-lbl">Выбирать папку вручную</span>
+      </label>
+    </div>
+
+    <div class="set-sep" aria-hidden="true"></div>
+
+    <div class="set-row upd-row">
+      <div class="upd-info">
+        <span class="set-label" id="lbl-check-upd">Проверить обновления</span>
+        <span class="upd-status" id="upd-status">v5.0.0</span>
+      </div>
+      <button type="button" id="check-upd" class="upd-btn" title="Проверить обновления" aria-label="Проверить обновления">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Upper Recessed Niche with Dashed Frame, Download Puck, URL Input & URL Pill -->
+  <section class="niche-well">
+    <div class="niche-dashed">
+      <div class="puck-stage">
+        <span class="ripple r1" aria-hidden="true"></span>
+        <span class="ripple r2" aria-hidden="true"></span>
+        <span class="ripple r3" aria-hidden="true"></span>
+        <div class="puck-ring">
+          <button type="button" id="puck-go" class="puck-btn" aria-label="Скачать" title="Скачать">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v11"/>
+              <path d="m7.5 11.5 4.5 4.5 4.5-4.5"/>
+              <path d="M5 19h14"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <label class="sr-only" for="url" id="lbl-url">Ссылка на видео или страницу</label>
+      <div class="input-well">
+        <input id="url" type="url" placeholder="https://…mp4 или страница YouTube / TikTok / Instagram" spellcheck="false" autocomplete="off">
+      </div>
+
+      <button type="button" id="url-btn" class="url-pill" title="Подставить ссылку из вкладки или буфера">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span id="url-btn-lbl">URL</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Unified Middle Recessed Well: Active Progress Card OR Downloaded List OR Idle Status -->
+  <section class="status-well" id="files-well" aria-live="polite">
+    <!-- Idle View (shown when idle & history is empty) -->
+    <div class="idle-view" id="idle-view">
+      <div class="idle-line">
+        <svg class="idle-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+        <p id="status" class="status">Вставьте ссылку и нажмите «Скачать».</p>
+      </div>
+      <span id="auto-hint" class="auto-hint"></span>
+    </div>
+
+    <!-- Downloaded Files List (shown inside the SAME well when idle & history has files) -->
+    <div class="hist-view" id="hist-card">
+      <div class="hist-hdr">
+        <h2 class="hist-title" id="hist-title">Скачанное</h2>
+        <span id="hist-note" class="hist-note"></span>
+      </div>
+      <ul id="hist" class="hist-list"></ul>
+    </div>
+
+    <!-- Active / Completed Tactile Video Card (replaces list while downloading) -->
+    <div class="prog-card" id="prog-card">
+      <div class="prog-icon" id="prog-icon" aria-hidden="true">
+        <svg class="ico-cam" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="6.5" width="13" height="11" rx="2.5"/>
+          <path d="m16 10 5-2.5v9L16 14"/>
+        </svg>
+        <svg class="ico-check" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 13l4.5 4.5L19 7.5"/>
+        </svg>
+      </div>
+      <div class="prog-body">
+        <div class="prog-top">
+          <div class="prog-info">
+            <div class="prog-name" id="prog-name">video.mp4</div>
+            <div class="prog-meta" id="prog-meta">MP4 · 0 МБ</div>
+          </div>
+          <div class="prog-right">
+            <button type="button" id="prog-cancel" class="cancel-x" title="Стоп" aria-label="Отменить загрузку">×</button>
+            <span class="prog-pct" id="prog-pct">0%</span>
+          </div>
+        </div>
+        <div class="bar-well">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom Shared Recessed Button Trough: Full-width Clear in Idle, Merged Progress in Busy/Done -->
+  <section class="action-trough" id="action-trough">
+    <button type="button" id="hist-clear" class="key-btn secondary full-idle">Очистить</button>
+    <button type="button" id="stop" class="key-btn merged" aria-live="polite">
+      <svg class="merged-check" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 13l4.5 4.5L19 7.5"/>
+      </svg>
+      <span id="merged-lbl">Скачивание 0%</span>
+    </button>
+  </section>
+
+  <!-- Bottom Auto-Save Switch & Debossed Version Footer -->
+  <div class="bottom-bar">
+    <label class="toggle-row" for="auto-sw">
+      <span class="toggle-wrap">
+        <input type="checkbox" id="auto-sw">
+        <span class="toggle-track" aria-hidden="true">
+          <span class="toggle-knob"></span>
+        </span>
+      </span>
+      <span id="auto-lbl" class="toggle-lbl">Авто-сохранение при просмотре видео</span>
+    </label>
+
+    <footer class="foot">
+      <span id="foot-ver">VideoLoader 5.0.0</span>
+      <a id="donate" href="https://pay.cloudtips.ru/p/ac545b44" title="Поддержать разработку" aria-label="Поддержать разработку">♥</a>
+    </footer>
+  </div>
+</main>
+<script src="parser.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VideoLoader 5.0.0 — расширение для браузера: качай видео одной кнопкой</title>
+<meta name="description" content="VideoLoader 5.0.0 — бесплатное расширение с открытым кодом в тактильном неоморфном стиле. Скачивание видео с YouTube, TikTok, Instagram и аудио с Suno.">
+<meta property="og:title" content="VideoLoader 5.0.0 — качай видео одной кнопкой">
+<meta property="og:description" content="Бесплатное расширение для браузера с открытым кодом. YouTube, TikTok, Instagram, Suno.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" href="logo.png">
+<style>
+:root {
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Warm Matte Cream-Beige Plastic (Light Theme) */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #E8E5DF;
+  --bg-soft: #EFECE6;
+  --chassis-top: #F5F3EE;
+  --chassis: #EDEAE4;
+  --chassis-bot: #E3DFD7;
+  --well: #E2DFD8;
+  --well-deep: #DAD6CE;
+  --key-top: #F9F8F4;
+  --key: #F1EFEA;
+  --key-bot: #E5E2DA;
+  --ink: #2B2A28;
+  --ink-2: #625E57;
+  --ink-3: #878279;
+  --dash: rgba(118, 112, 102, 0.34);
+  --rim: rgba(65, 60, 52, 0.10);
+  --rim-strong: rgba(65, 60, 52, 0.16);
+  --hi: rgba(255, 255, 255, 0.92);
+  --hi-soft: rgba(255, 255, 255, 0.68);
+  --sh: rgba(152, 146, 134, 0.44);
+  --sh-deep: rgba(132, 126, 114, 0.54);
+  --ripple: rgba(140, 134, 122, 0.30);
+  --bar-track: #D1CDC4;
+  --bar-fill-top: #FDFCFA;
+  --bar-fill-bot: #E8E4DC;
+  --accent: #2B2A28;
+  --accent-ink: #F7F5F0;
+  --ok: #2D7D46;
+  --err: #C43B32;
+  --deboss-hi: rgba(255, 255, 255, 0.85);
+  --deboss-sh: rgba(110, 104, 94, 0.25);
+  --knob-dot-off: #BEB9AF;
+  --nav-bg: rgba(232, 229, 223, 0.84);
+}
+
+/* Matte Dark Graphite Plastic (Dark Theme) */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1B1D21;
+  --bg-soft: #1F2227;
+  --chassis-top: #282B31;
+  --chassis: #222428;
+  --chassis-bot: #1C1E22;
+  --well: #191B1F;
+  --well-deep: #141619;
+  --key-top: #2F333B;
+  --key: #272A30;
+  --key-bot: #202328;
+  --ink: #ECEEF2;
+  --ink-2: #A0A5B0;
+  --ink-3: #747986;
+  --dash: rgba(255, 255, 255, 0.14);
+  --rim: rgba(0, 0, 0, 0.48);
+  --rim-strong: rgba(0, 0, 0, 0.65);
+  --hi: rgba(255, 255, 255, 0.085);
+  --hi-soft: rgba(255, 255, 255, 0.05);
+  --sh: rgba(0, 0, 0, 0.62);
+  --sh-deep: rgba(0, 0, 0, 0.78);
+  --ripple: rgba(255, 255, 255, 0.16);
+  --bar-track: #121417;
+  --bar-fill-top: #404550;
+  --bar-fill-bot: #2C3038;
+  --accent: #ECEEF2;
+  --accent-ink: #1B1D21;
+  --ok: #4AD677;
+  --err: #FF645A;
+  --deboss-hi: rgba(255, 255, 255, 0.07);
+  --deboss-sh: rgba(0, 0, 0, 0.78);
+  --knob-dot-off: #4E535E;
+  --nav-bg: rgba(27, 29, 33, 0.86);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.6 var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+a { color: inherit; }
+
+/* TOP BAR — strict 3-zone single-row contract */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--rim);
+}
+
+.topbar-in {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.brand-mark img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  box-shadow: 2px 2px 5px var(--sh), -1px -1px 3px var(--hi);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.16s var(--ease);
+}
+
+.nav-links a:hover {
+  color: var(--ink);
+}
+
+.nav-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 13px;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 4px 5px 12px var(--sh), -2px -2px 6px var(--hi-soft);
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.nav-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 5px 7px 14px var(--sh-deep), -3px -3px 8px var(--hi-soft);
+}
+
+/* PAGE CONTAINER */
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* HERO SECTION */
+.hero {
+  padding: 52px 0 64px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 412px);
+  align-items: center;
+  gap: 52px;
+}
+
+.hero-meta {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin: 0 0 14px;
+  letter-spacing: 0.01em;
+}
+
+.hero h1 {
+  margin: 0 0 18px;
+  font-size: clamp(36px, 4.8vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.hero-sub {
+  margin: 0 0 28px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 520px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 15px;
+  border: 1px solid var(--rim);
+  font: 700 14px/1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: 5px 6px 14px var(--sh-deep), -3px -3px 8px var(--hi-soft);
+}
+
+.btn.tactile {
+  background: linear-gradient(150deg, var(--key-top), var(--key-bot));
+  color: var(--ink);
+  box-shadow: 4px 5px 11px var(--sh), -3px -3px 8px var(--hi), inset 1px 1px 1.5px var(--hi);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn.heart {
+  padding: 12px 16px;
+  color: var(--err);
+}
+
+/* Tactile Workspace Toolbar (Theme + Lang switchers outside topbar) */
+.pref-bar {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 16px;
+  background: var(--well);
+  border: 1px solid var(--rim);
+  box-shadow: inset 2.5px 3px 6px var(--sh), inset -2px -2px 5px var(--hi);
+}
+
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.seg-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 12.5px/1 var(--font);
+  padding: 7px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.seg-btn:hover { color: var(--ink); }
+
+.seg-btn.on {
+  color: var(--ink);
+  background: linear-gradient(150deg, var(--key-top), var(--key-bot));
+  border-color: var(--rim);
+  box-shadow: 2px 3px 6px var(--sh), -1.5px -1.5px 4px var(--hi), inset 0.5px 0.5px 1px var(--hi);
+}
+
+.pref-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--rim-strong);
+}
+
+/* LIVE INTERACTIVE NEUMORPHIC DEMO WIDGET */
+.demo-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+}
+
+.vl-device {
+  width: 100%;
+  max-width: 392px;
+  min-width: 0;
+  border-radius: 30px;
+  padding: 16px 16px 14px;
+  background: linear-gradient(155deg, var(--chassis-top) 0%, var(--chassis) 55%, var(--chassis-bot) 100%);
+  border: 1px solid var(--rim);
+  box-shadow:
+    14px 16px 32px var(--sh),
+    -10px -10px 24px var(--hi-soft),
+    inset 1.5px 1.5px 2px var(--hi),
+    inset -1.5px -1.5px 3px var(--sh);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  user-select: none;
+}
+
+.vl-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 1px 4px 2px;
+}
+
+.vl-brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.vl-hdr-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.vl-gear {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--rim);
+  background: linear-gradient(145deg, var(--key-top), var(--key-bot));
+  box-shadow: 3px 3px 6px var(--sh), -2px -2px 5px var(--hi), inset 1px 1px 1.5px var(--hi);
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vl-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  padding: 6px 9px 6px 11px;
+  border-radius: 999px;
+  background: linear-gradient(150deg, var(--key-top), var(--key-bot));
+  border: 1px solid var(--rim);
+  box-shadow: 3px 3px 6px var(--sh), -2px -2px 5px var(--hi), inset 1px 1px 1px var(--hi);
+  color: var(--ink);
+}
+
+.vl-pill-chev {
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+
+.vl-tseg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--rim);
+  box-shadow: inset 2px 2px 5px var(--sh), inset -2px -2px 4px var(--hi);
+}
+
+.vl-tseg span {
+  width: 24px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-2);
+}
+
+.vl-tseg span.on {
+  background: linear-gradient(145deg, var(--key-top), var(--key-bot));
+  border-color: var(--rim);
+  color: var(--ink);
+  box-shadow: 2px 2px 4px var(--sh), -1.5px -1.5px 3px var(--hi), inset 0.5px 0.5px 1px var(--hi);
+}
+
+.vl-niche {
+  border-radius: 20px;
+  padding: 9px;
+  background: linear-gradient(160deg, var(--well-deep) 0%, var(--well) 100%);
+  border: 1px solid var(--rim-strong);
+  box-shadow: inset 3.5px 4px 8px var(--sh), inset -3px -3px 7px var(--hi), 0 1px 0 var(--hi-soft);
+}
+
+.vl-dashed {
+  position: relative;
+  border: 1.5px dashed var(--dash);
+  border-radius: 14px;
+  padding: 15px 12px 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.vl-puck-stage {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+}
+
+.vl-rip {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ripple);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vl-device[data-phase="busy"] .vl-rip,
+.vl-puck-stage:hover .vl-rip {
+  animation: demo-ripple 2.1s var(--ease) infinite;
+}
+.vl-device[data-phase="busy"] .vl-rip.r2,
+.vl-puck-stage:hover .vl-rip.r2 { animation-delay: 0.68s; }
+.vl-device[data-phase="busy"] .vl-rip.r3,
+.vl-puck-stage:hover .vl-rip.r3 { animation-delay: 1.36s; }
+
+@keyframes demo-ripple {
+  0% { transform: scale(1); opacity: 0.72; }
+  100% { transform: scale(2.45); opacity: 0; }
+}
+
+.vl-ring {
+  position: relative;
+  z-index: 1;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  padding: 6px;
+  background: var(--well);
+  border: 1px solid var(--rim);
+  box-shadow: inset 2.5px 2.5px 6px var(--sh), inset -2px -2px 5px var(--hi);
+  display: grid;
+  place-items: center;
+}
+
+.vl-puck {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--key-top) 0%, var(--key) 55%, var(--key-bot) 100%);
+  border: 1px solid var(--rim);
+  box-shadow: 4px 5px 10px var(--sh-deep), -3px -3px 8px var(--hi), inset 1.5px 1.5px 2px var(--hi);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: transform 0.2s var(--ease);
+}
+
+.vl-device[data-phase="busy"] .vl-puck {
+  transform: scale(0.97);
+}
+
+.vl-url-box {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: var(--well-deep);
+  border: 1px solid var(--rim);
+  box-shadow: inset 2.5px 3px 6px var(--sh), inset -2px -2px 5px var(--hi);
+  font: 400 12.5px/1.35 var(--font);
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 36px;
+  display: block;
+}
+
+.vl-url-box.has-url {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.vl-url-pill {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5.5px 15px;
+  border-radius: 999px;
+  background: linear-gradient(150deg, var(--key-top), var(--key-bot));
+  border: 1px solid var(--rim);
+  box-shadow: 3px 3.5px 7px var(--sh), -2px -2px 5px var(--hi), inset 1px 1px 1px var(--hi);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  transition: transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.vl-url-pill.pressed {
+  transform: scale(0.94);
+  box-shadow: inset 2px 2px 4px var(--sh), inset -1.5px -1.5px 3px var(--hi);
+}
+
+/* Middle Unified Well in Live Demo (Idle / Active Progress / Downloaded List) */
+.vl-mid {
+  min-height: 96px;
+  border-radius: 18px;
+  padding: 9px;
+  background: linear-gradient(160deg, var(--well-deep), var(--well));
+  border: 1px solid var(--rim-strong);
+  box-shadow: inset 3px 3.5px 7px var(--sh), inset -2.5px -2.5px 6px var(--hi), 0 1px 0 var(--hi-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.vl-idle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.vl-idle svg {
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+.vl-card {
+  width: 100%;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, var(--key-top), var(--key) 60%, var(--key-bot));
+  border: 1px solid var(--rim);
+  box-shadow: 4px 5px 10px var(--sh), -3px -3px 7px var(--hi), inset 1px 1px 1.5px var(--hi);
+  animation: vl-demo-in 0.24s var(--ease) both;
+}
+
+.vl-hist {
+  width: 100%;
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  animation: vl-demo-in 0.24s var(--ease) both;
+}
+
+.vl-hist-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3px;
+}
+
+.vl-hist-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  line-height: 1.2;
+}
+
+.vl-hist-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  background: linear-gradient(150deg, var(--key-top), var(--key-bot));
+  border: 1px solid var(--rim);
+  box-shadow: 2px 2px 5px var(--sh), -1.5px -1.5px 4px var(--hi);
+}
+
+.vl-hist-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  background: var(--well);
+  box-shadow: inset 1px 1px 3px var(--sh), inset -1px -1px 2px var(--hi);
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ok);
+  flex-shrink: 0;
+}
+
+.vl-hist-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.vl-hist-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vl-hist-time {
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.vl-mini-key {
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font: 600 11px/1 var(--font);
+  color: var(--ink);
+  background: linear-gradient(150deg, var(--key-top), var(--key-bot));
+  box-shadow: 2px 2px 4px var(--sh), -1px -1px 3px var(--hi);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.vl-mini-key.del {
+  padding: 4px 7px;
+  color: var(--ink-2);
+}
+
+@keyframes vl-demo-in {
+  from { opacity: 0; transform: scale(0.97) translateY(2px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.vl-device[data-phase="busy"] .vl-idle,
+.vl-device[data-phase="done"] .vl-idle,
+.vl-device[data-phase="history"] .vl-idle { display: none; }
+.vl-device[data-phase="busy"] .vl-card,
+.vl-device[data-phase="done"] .vl-card { display: flex; }
+.vl-device[data-phase="history"] .vl-hist { display: flex; }
+
+.vl-ico-box {
+  position: relative;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: linear-gradient(145deg, var(--key-top), var(--key-bot));
+  border: 1px solid var(--rim);
+  box-shadow: 2.5px 2.5px 5px var(--sh), -2px -2px 4px var(--hi), inset 1px 1px 1px var(--hi);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+.vl-ico-box svg {
+  position: absolute;
+  transition: opacity 0.26s var(--ease), transform 0.26s var(--ease);
+}
+
+.vl-ico-box .d-chk { opacity: 0; transform: scale(0.5); color: var(--ok); }
+.vl-device[data-phase="done"] .vl-ico-box .d-cam { opacity: 0; transform: scale(0.5); }
+.vl-device[data-phase="done"] .vl-ico-box .d-chk { opacity: 1; transform: scale(1); }
+
+.vl-cbody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.vl-ctop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vl-fname {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vl-fmeta {
+  font-size: 11px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.vl-cright {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.vl-x {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 1px solid var(--rim);
+  background: linear-gradient(145deg, var(--key-top), var(--key-bot));
+  color: var(--ink-2);
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  box-shadow: 1.5px 1.5px 3px var(--sh), -1px -1px 2px var(--hi);
+}
+
+.vl-pct {
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.vl-bar-w {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bar-track);
+  border: 1px solid var(--rim);
+  box-shadow: inset 1.5px 1.5px 3.5px var(--sh), inset -1px -1px 2px var(--hi);
+  padding: 1px;
+  overflow: hidden;
+}
+
+.vl-bar-f {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--bar-fill-top), var(--bar-fill-bot));
+  box-shadow: 1px 1px 3px var(--sh), inset 0 1px 1px var(--hi);
+  transition: width 0.14s linear;
+}
+
+/* Bottom Shared Recessed Action Trough: Full-width Clear in Idle/History, Merged Progress in Busy/Done */
+.vl-trough {
+  position: relative;
+  border-radius: 18px;
+  padding: 5px;
+  background: linear-gradient(160deg, var(--well-deep), var(--well));
+  border: 1px solid var(--rim-strong);
+  box-shadow: inset 3px 3.5px 7px var(--sh), inset -2.5px -2.5px 6px var(--hi), 0 1px 0 var(--hi-soft);
+  display: grid;
+  min-height: 52px;
+  align-items: center;
+}
+
+.vl-k {
+  height: 40px;
+  border-radius: 13px;
+  border: 1px solid var(--rim);
+  background: linear-gradient(155deg, var(--key-top) 0%, var(--key) 55%, var(--key-bot) 100%);
+  color: var(--ink);
+  font: 600 13px/1 var(--font);
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  box-shadow: 3px 4px 8px var(--sh), -2.5px -2.5px 6px var(--hi), inset 1px 1px 1.5px var(--hi);
+}
+
+.vl-k.vl-sec { color: var(--ink-2); font-weight: 500; }
+
+.vl-full-idle {
+  grid-area: 1 / 1;
+  width: 100%;
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s;
+}
+
+.vl-merged {
+  grid-area: 1 / 1;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s linear 0.2s;
+}
+
+.vl-merged .m-chk { display: none; color: var(--ok); }
+
+.vl-device[data-phase="busy"] .vl-full-idle,
+.vl-device[data-phase="done"] .vl-full-idle {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease), visibility 0s linear 0.18s;
+}
+.vl-device[data-phase="busy"] .vl-merged,
+.vl-device[data-phase="done"] .vl-merged {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease), visibility 0s;
+}
+.vl-device[data-phase="done"] .vl-merged .m-chk { display: inline-block; }
+
+/* Two-Row Bottom Bar matching VideoLoader 5.0.0 Popup */
+.vl-bottom-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 1px 4px 0;
+}
+
+.vl-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vl-sw-track {
+  width: 38px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--well-deep);
+  border: 1px solid var(--rim-strong);
+  box-shadow: inset 2.5px 2.5px 5px var(--sh), inset -2px -2px 4px var(--hi);
+  position: relative;
+}
+
+.vl-sw-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--key-top), var(--key-bot));
+  border: 1px solid var(--rim);
+  box-shadow: 2px 2px 4px var(--sh-deep), -1px -1px 3px var(--hi), inset 0.5px 0.5px 1px var(--hi);
+  display: grid;
+  place-items: center;
+}
+
+.vl-sw-knob::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--knob-dot-off);
+}
+
+.vl-toggle-lbl {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.vl-deboss {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  text-shadow: 0 1px 0 var(--deboss-hi), 0 -0.5px 0 var(--deboss-sh);
+  padding-top: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vl-rip, .vl-card, .vl-hist {
+    animation: none !important;
+  }
+}
+
+.demo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.demo-ctrl-btn {
+  padding: 7px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--rim);
+  background: linear-gradient(150deg, var(--key-top), var(--key-bot));
+  color: var(--ink-2);
+  font: 600 12.5px/1 var(--font);
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 3px 3px 7px var(--sh), -2px -2px 5px var(--hi);
+  transition: transform 0.14s var(--ease), color 0.14s var(--ease);
+}
+
+.demo-ctrl-btn:hover { color: var(--ink); transform: translateY(-0.5px); }
+
+/* PROOF STRIP */
+.proof-strip {
+  margin: 12px 0 68px;
+  padding: 20px 24px;
+  border-radius: 22px;
+  background: var(--well);
+  border: 1px solid var(--rim);
+  box-shadow: inset 3px 3.5px 8px var(--sh), inset -3px -3px 7px var(--hi);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  text-align: center;
+}
+
+.proof-val {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.proof-lbl {
+  font-size: 13px;
+  color: var(--ink-2);
+  margin-top: 4px;
+}
+
+/* SECTIONS */
+.sec {
+  padding: 48px 0 36px;
+}
+
+.sec-hdr {
+  max-width: 640px;
+  margin-bottom: 28px;
+}
+
+.sec-hdr h2 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 3.6vw, 38px);
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.sec-hdr p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15.5px;
+}
+
+/* ASYMMETRIC BENTO FEATURES */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.bcard {
+  border-radius: 22px;
+  padding: 24px;
+  background: linear-gradient(155deg, var(--chassis-top) 0%, var(--chassis) 60%, var(--chassis-bot) 100%);
+  border: 1px solid var(--rim);
+  box-shadow: 7px 9px 18px var(--sh), -5px -5px 14px var(--hi-soft), inset 1px 1px 2px var(--hi);
+}
+
+.bcard.wide {
+  grid-column: span 2;
+}
+
+.bcard-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+  margin-bottom: 10px;
+}
+
+.bcard h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.bcard p {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+/* INSTALL STEPS */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.step-card {
+  border-radius: 20px;
+  padding: 20px;
+  background: var(--well);
+  border: 1px solid var(--rim);
+  box-shadow: inset 3px 3px 7px var(--sh), inset -2.5px -2.5px 6px var(--hi);
+}
+
+.step-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+
+.step-card h3 {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.step-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+.step-card code {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--chassis);
+  border: 1px solid var(--rim);
+}
+
+/* FAQ */
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 780px;
+}
+
+.faq-list details {
+  border-radius: 18px;
+  padding: 16px 20px;
+  background: linear-gradient(155deg, var(--chassis-top), var(--chassis-bot));
+  border: 1px solid var(--rim);
+  box-shadow: 5px 6px 14px var(--sh), -4px -4px 10px var(--hi-soft), inset 1px 1px 1.5px var(--hi);
+}
+
+.faq-list summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 15.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after {
+  content: "+";
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--ink-2);
+  flex-shrink: 0;
+}
+.faq-list details[open] summary::after { content: "−"; }
+
+.faq-list details p {
+  margin: 12px 0 2px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+
+/* FOOTER */
+.site-foot {
+  margin-top: 56px;
+  border-top: 1px solid var(--rim);
+  padding: 28px 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.foot-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.foot-links a {
+  text-decoration: none;
+  color: var(--ink-2);
+}
+
+.foot-links a:hover { color: var(--ink); }
+
+@media (max-width: 920px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .hero-grid > * { min-width: 0; }
+  .bento { grid-template-columns: 1fr 1fr; }
+  .bcard.wide { grid-column: span 2; }
+  .steps { grid-template-columns: 1fr 1fr; }
+  .nav-links { display: none; }
+}
+
+@media (max-width: 560px) {
+  .topbar-in { padding: 12px 16px; gap: 12px; }
+  .container { padding: 0 16px; }
+  .hero { padding: 32px 0 44px; }
+  .vl-device { padding: 14px 12px 12px; border-radius: 26px; }
+  .bento { grid-template-columns: 1fr; }
+  .bcard.wide { grid-column: span 1; }
+  .steps { grid-template-columns: 1fr; }
+  .proof-strip { grid-template-columns: 1fr 1fr; padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand-mark" href="#">
+      <img src="logo.png" alt="VideoLoader logo">
+      <span>VideoLoader</span>
+    </a>
+    <nav class="nav-links" aria-label="Навигация">
+      <a href="#feat" data-i="n_feat">Возможности</a>
+      <a href="#demo" data-i="n_demo">Демо</a>
+      <a href="#inst" data-i="n_inst">Установка</a>
+      <a href="#faq" data-i="n_faq">FAQ</a>
+      <a href="https://github.com/askoreebipiatnica-cyber/VideoLoader">GitHub</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/askoreebipiatnica-cyber/VideoLoader/releases/latest" data-i="n_dl">Скачать v5.0.0</a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero" id="demo">
+    <div class="hero-grid">
+      <div>
+        <p class="hero-meta" data-i="meta_line">Релиз 5.0.0 · Chrome · Edge · Firefox · Opera · Windows · macOS · Linux</p>
+        <h1 data-i="hero_h1">Качай видео одной кнопкой</h1>
+        <p class="hero-sub" data-i="hero_sub">Бесплатное расширение с открытым кодом в тактильном неоморфном корпусе. Вставь ссылку на YouTube, TikTok, Instagram или Suno — VideoLoader сам найдёт и сохранит цельный файл без мусора.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="https://github.com/askoreebipiatnica-cyber/VideoLoader/releases/latest" data-i="dl_btn">Скачать расширение</a>
+          <a class="btn tactile" href="popup.html" data-i="try_popup">Открыть живой popup</a>
+          <a class="btn tactile heart" href="https://pay.cloudtips.ru/p/ac545b44" aria-label="Поддержать разработку">♥</a>
+        </div>
+
+        <div class="pref-bar" role="region" aria-label="Настройки просмотра">
+          <div class="seg-group" role="group" aria-label="Тема оформления">
+            <button type="button" class="seg-btn on" data-site-theme="light" data-i="th_light">Светлая</button>
+            <button type="button" class="seg-btn" data-site-theme="dark" data-i="th_dark">Тёмная</button>
+          </div>
+          <span class="pref-sep" aria-hidden="true"></span>
+          <div class="seg-group" role="group" aria-label="Язык">
+            <button type="button" class="seg-btn on" data-site-lang="ru">RU</button>
+            <button type="button" class="seg-btn" data-site-lang="en">EN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIVE INTERACTIVE LOOPING DEMO OF THE NEW 5.0.0 POPUP -->
+      <div class="demo-stage" aria-label="Интерактивное демо VideoLoader 5.0.0">
+        <div class="vl-device" id="live-demo" data-phase="idle">
+          <div class="vl-hdr">
+            <span class="vl-brand">VideoLoader</span>
+            <div class="vl-hdr-r">
+              <span class="vl-gear" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.08a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+              </span>
+              <span class="vl-pill">
+                <span id="d-lang">RU</span>
+                <svg class="vl-pill-chev" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m2.5 4.25 3.5 3.5 3.5-3.5"/>
+                </svg>
+              </span>
+              <div class="vl-tseg" aria-hidden="true">
+                <span id="d-th-l" class="on">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+                  </svg>
+                </span>
+                <span id="d-th-a">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/>
+                  </svg>
+                </span>
+                <span id="d-th-d">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vl-niche">
+            <div class="vl-dashed">
+              <div class="vl-puck-stage">
+                <span class="vl-rip r1"></span>
+                <span class="vl-rip r2"></span>
+                <span class="vl-rip r3"></span>
+                <div class="vl-ring">
+                  <div class="vl-puck">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 4v11"/>
+                      <path d="m7.5 11.5 4.5 4.5 4.5-4.5"/>
+                      <path d="M5 19h14"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vl-url-box" id="d-url">https://…mp4 или страница YouTube / TikTok / Instagram</div>
+
+              <div class="vl-url-pill" id="d-url-pill">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>URL</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vl-mid">
+            <div class="vl-idle" id="d-idle">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+              </svg>
+              <span id="d-idle-txt">Нет активных загрузок</span>
+            </div>
+
+            <div class="vl-card">
+              <div class="vl-ico-box" aria-hidden="true">
+                <svg class="d-cam" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="6.5" width="13" height="11" rx="2.5"/>
+                  <path d="m16 10 5-2.5v9L16 14"/>
+                </svg>
+                <svg class="d-chk" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 13l4.5 4.5L19 7.5"/>
+                </svg>
+              </div>
+              <div class="vl-cbody">
+                <div class="vl-ctop">
+                  <div style="min-width:0">
+                    <div class="vl-fname" id="d-fname">Brand_film_final.mp4</div>
+                    <div class="vl-fmeta" id="d-fmeta">MP4 · 0.0 из 24 МБ · 4 сек</div>
+                  </div>
+                  <div class="vl-cright">
+                    <span class="vl-x" aria-hidden="true">×</span>
+                    <span class="vl-pct" id="d-pct">0%</span>
+                  </div>
+                </div>
+                <div class="vl-bar-w">
+                  <div class="vl-bar-f" id="d-bar"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="vl-hist" id="d-hist">
+              <div class="vl-hist-hdr">
+                <span class="vl-hist-title" id="d-hist-title">Скачанное</span>
+              </div>
+              <div class="vl-hist-item">
+                <span class="vl-hist-badge" aria-hidden="true">✓</span>
+                <div class="vl-hist-meta">
+                  <div class="vl-hist-name">Brand_film_final.mp4</div>
+                  <div class="vl-hist-time" id="d-hist-time">24 МБ · 20:14</div>
+                </div>
+                <span class="vl-mini-key" id="d-hist-show">Показать</span>
+                <span class="vl-mini-key del" aria-hidden="true">×</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="vl-trough">
+            <div class="vl-k vl-sec vl-full-idle" id="d-clear">Очистить</div>
+            <div class="vl-k vl-merged">
+              <svg class="m-chk" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 13l4.5 4.5L19 7.5"/>
+              </svg>
+              <span id="d-merged">Скачивание 0%</span>
+            </div>
+          </div>
+
+          <div class="vl-bottom-bar">
+            <div class="vl-toggle-row">
+              <span class="vl-sw-track" aria-hidden="true"><span class="vl-sw-knob"></span></span>
+              <span class="vl-toggle-lbl" id="d-auto">Авто-сохранение при просмотре видео</span>
+            </div>
+            <div class="vl-deboss">VideoLoader 5.0.0 ♥</div>
+          </div>
+        </div>
+
+        <div class="demo-controls">
+          <button type="button" class="demo-ctrl-btn" id="demo-toggle" data-i="demo_pause">Пауза</button>
+          <button type="button" class="demo-ctrl-btn" id="demo-replay" data-i="demo_replay">Повторить цикл</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUANTITATIVE PROOF STRIP -->
+  <section class="proof-strip" aria-label="Ключевые показатели">
+    <div>
+      <div class="proof-val">6</div>
+      <div class="proof-lbl" data-i="st1">языков интерфейса</div>
+    </div>
+    <div>
+      <div class="proof-val">180+</div>
+      <div class="proof-lbl" data-i="st2">автотестов</div>
+    </div>
+    <div>
+      <div class="proof-val">7</div>
+      <div class="proof-lbl" data-i="st3">браузеров</div>
+    </div>
+    <div>
+      <div class="proof-val">100%</div>
+      <div class="proof-lbl" data-i="st4">открытый код</div>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES BENTO -->
+  <section class="sec" id="feat">
+    <div class="sec-hdr">
+      <h2 data-i="feat_h">Всё для скачивания и ничего лишнего</h2>
+      <p data-i="feat_l">Локальная обработка в браузере, строгая проверка целостности файлов и приватность по умолчанию.</p>
+    </div>
+
+    <div class="bento">
+      <article class="bcard wide">
+        <div class="bcard-num">01</div>
+        <h3 data-i="f1h">Одна строка и кнопка URL</h3>
+        <p data-i="f1p">Вставь ссылку вручную или нажми кнопку URL — расширение подхватит адрес активной вкладки или буфера обмена и само найдёт цельный файл через помощник, вкладку, разметку или API.</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-num">02</div>
+        <h3 data-i="f2h">Никаких битых кусков</h3>
+        <p data-i="f2p">Заголовки MP4, WebM и аудио проверяются до сохранения. Фрагменты потока и пустые init-сегменты отсекаются честно.</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-num">03</div>
+        <h3 data-i="f3h">Авто-сохранение</h3>
+        <p data-i="f3p">Включи тумблер внизу корпуса — видео сохранится само при воспроизведении. Мелкие анимации и эфиры пропускаются.</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-num">04</div>
+        <h3 data-i="f4h">Suno WAV / MP3</h3>
+        <p data-i="f4p">Прямые ссылки на треки Suno AI и аудио VK скачиваются без перекодирования. Теги og:audio разбираются автоматически.</p>
+      </article>
+      <article class="bcard">
+        <div class="bcard-num">05</div>
+        <h3 data-i="f5h">Локальный помощник yt-dlp</h3>
+        <p data-i="f5p">Необязательный сервер на 127.0.0.1 тянет сложные видео с куками Chrome локально, не отправляя данные на внешние сайты.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="sec" id="inst">
+    <div class="sec-hdr">
+      <h2 data-i="inst_h">Установка за минуту</h2>
+      <p data-i="inst_l">Без регистрации, облачных аккаунтов и сборки.</p>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3 data-i="s1h">Скачай ZIP</h3>
+        <p data-i="s1p">Загрузи архив VideoLoader 5.0.0 из раздела GitHub Releases и распакуй папку.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3 data-i="s2h">Режим разработчика</h3>
+        <p><span data-i="s2p1">Открой</span> <code>chrome://extensions/</code> <span data-i="s2p2">и включи тумблер справа сверху.</span></p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3 data-i="s3h">Загрузи папку</h3>
+        <p data-i="s3p">Нажми «Загрузить распакованное» и выбери папку с manifest.json.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <h3 data-i="s4h">Закрепи иконку</h3>
+        <p data-i="s4p">Закрепи VideoLoader на панели. В Firefox: about:debugging → временное дополнение.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq">
+    <div class="sec-hdr">
+      <h2 data-i="faq_h">Частые вопросы</h2>
+      <p data-i="faq_l">Коротко о работе, приватности и локальном помощнике.</p>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary data-i="q1">Это точно расширение, а не программа?</summary>
+        <p data-i="a1">Да. Оно ставится в браузер за минуту, не пишет в систему и удаляется в два клика на странице расширений.</p>
+      </details>
+      <details>
+        <summary data-i="q2">Мои ссылки и история куда-то отправляются?</summary>
+        <p data-i="a2">Нет. Расширение работает полностью локально в браузере, не грузит внешние трекеры и шрифты. Помощник слушает только 127.0.0.1.</p>
+      </details>
+      <details>
+        <summary data-i="q3">Почему иногда «цельный файл не найден»?</summary>
+        <p data-i="a3">Некоторые сайты отдают только сегменты потока (HLS/DASH) без цельного MP4. Вместо битого куска VideoLoader честно предупредит — попробуй авто-сохранение или локальный помощник.</p>
+      </details>
+      <details>
+        <summary data-i="q4">Что нового в версии 5.0.0?</summary>
+        <p data-i="a4">Полностью новый тактильный неоморфный интерфейс в светлой и тёмной теме, кнопка быстрого захвата URL, живая карточка прогресса с отменой и усиленная безопасность ядра.</p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <span>VideoLoader 5.0.0 · Apache-2.0 Open Source</span>
+    <div class="foot-links">
+      <a href="popup.html" data-i="foot_popup">Popup Preview</a>
+      <a href="https://github.com/askoreebipiatnica-cyber/VideoLoader">GitHub</a>
+      <a href="https://github.com/askoreebipiatnica-cyber/VideoLoader/releases/latest" data-i="foot_rel">Releases</a>
+      <a href="https://pay.cloudtips.ru/p/ac545b44" data-i="foot_don">Поддержать ♥</a>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const I18N = {
+    ru: {
+      n_feat: "Возможности", n_demo: "Демо", n_inst: "Установка", n_faq: "FAQ", n_dl: "Скачать v5.0.0",
+      meta_line: "Релиз 5.0.0 · Chrome · Edge · Firefox · Opera · Windows · macOS · Linux",
+      hero_h1: "Качай видео одной кнопкой",
+      hero_sub: "Бесплатное расширение с открытым кодом в тактильном неоморфном корпусе. Вставь ссылку на YouTube, TikTok, Instagram или Suno — VideoLoader сам найдёт и сохранит цельный файл без мусора.",
+      dl_btn: "Скачать расширение", try_popup: "Открыть живой popup",
+      th_light: "Светлая", th_dark: "Тёмная",
+      demo_pause: "Пауза", demo_play: "Продолжить", demo_replay: "Повторить цикл",
+      st1: "языков интерфейса", st2: "автотестов", st3: "браузеров", st4: "открытый код",
+      feat_h: "Всё для скачивания и ничего лишнего",
+      feat_l: "Локальная обработка в браузере, строгая проверка целостности файлов и приватность по умолчанию.",
+      f1h: "Одна строка и кнопка URL",
+      f1p: "Вставь ссылку вручную или нажми кнопку URL — расширение подхватит адрес активной вкладки или буфера обмена и само найдёт цельный файл через помощник, вкладку, разметку или API.",
+      f2h: "Никаких битых кусков",
+      f2p: "Заголовки MP4, WebM и аудио проверяются до сохранения. Фрагменты потока и пустые init-сегменты отсекаются честно.",
+      f3h: "Авто-сохранение",
+      f3p: "Включи тумблер внизу корпуса — видео сохранится само при воспроизведении. Мелкие анимации и эфиры пропускаются.",
+      f4h: "Suno WAV / MP3",
+      f4p: "Прямые ссылки на треки Suno AI и аудио VK скачиваются без перекодирования. Теги og:audio разбираются автоматически.",
+      f5h: "Локальный помощник yt-dlp",
+      f5p: "Необязательный сервер на 127.0.0.1 тянет сложные видео с куками Chrome локально, не отправляя данные на внешние сайты.",
+      inst_h: "Установка за минуту", inst_l: "Без регистрации, облачных аккаунтов и сборки.",
+      s1h: "Скачай ZIP", s1p: "Загрузи архив VideoLoader 5.0.0 из раздела GitHub Releases и распакуй папку.",
+      s2h: "Режим разработчика", s2p1: "Открой", s2p2: "и включи тумблер справа сверху.",
+      s3h: "Загрузи папку", s3p: "Нажми «Загрузить распакованное» и выбери папку с manifest.json.",
+      s4h: "Закрепи иконку", s4p: "Закрепи VideoLoader на панели. В Firefox: about:debugging → временное дополнение.",
+      faq_h: "Частые вопросы", faq_l: "Коротко о работе, приватности и локальном помощнике.",
+      q1: "Это точно расширение, а не программа?",
+      a1: "Да. Оно ставится в браузер за минуту, не пишет в систему и удаляется в два клика на странице расширений.",
+      q2: "Мои ссылки и история куда-то отправляются?",
+      a2: "Нет. Расширение работает полностью локально в браузере, не грузит внешние трекеры и шрифты. Помощник слушает только 127.0.0.1.",
+      q3: "Почему иногда «цельный файл не найден»?",
+      a3: "Некоторые сайты отдают только сегменты потока (HLS/DASH) без цельного MP4. Вместо битого куска VideoLoader честно предупредит — попробуй авто-сохранение или локальный помощник.",
+      q4: "Что нового в версии 5.0.0?",
+      a4: "Полностью новый тактильный неоморфный интерфейс в светлой и тёмной теме, кнопка быстрого захвата URL, живая карточка прогресса с отменой и усиленная безопасность ядра.",
+      foot_popup: "Popup Preview", foot_rel: "Релизы", foot_don: "Поддержать ♥",
+      d_ph: "https://…mp4 или страница YouTube / TikTok / Instagram",
+      d_idle: "Нет активных загрузок",
+      d_clear: "Очистить",
+      d_dl: "Скачивание",
+      d_done: "Скачано",
+      d_hist: "Скачанное",
+      d_show: "Показать",
+      d_auto: "Авто-сохранение при просмотре видео",
+      d_of: "из",
+      d_mb: "МБ",
+      d_sec: "сек",
+    },
+    en: {
+      n_feat: "Features", n_demo: "Demo", n_inst: "Install", n_faq: "FAQ", n_dl: "Download v5.0.0",
+      meta_line: "Release 5.0.0 · Chrome · Edge · Firefox · Opera · Windows · macOS · Linux",
+      hero_h1: "Download videos in one click",
+      hero_sub: "Free open-source browser extension in a tactile matte-plastic shell. Paste a YouTube, TikTok, Instagram, or Suno link — VideoLoader resolves and saves the complete file with zero junk.",
+      dl_btn: "Download extension", try_popup: "Open live popup",
+      th_light: "Light", th_dark: "Dark",
+      demo_pause: "Pause", demo_play: "Resume", demo_replay: "Replay loop",
+      st1: "interface languages", st2: "automated tests", st3: "supported browsers", st4: "open source",
+      feat_h: "Everything for downloading, nothing extra",
+      feat_l: "Local browser resolution, strict container validation, and privacy by default.",
+      f1h: "One input and quick URL capture",
+      f1p: "Paste a link or tap URL to pull the active tab or clipboard address. VideoLoader resolves the whole file via helper, active tab, page metadata, or API.",
+      f2h: "Zero broken fragments",
+      f2p: "MP4, WebM, and audio headers are verified before saving. Stream fragments and empty init segments are filtered out cleanly.",
+      f3h: "Auto-save while watching",
+      f3p: "Flip the tactile toggle at the bottom — videos save automatically on playback while animations and live streams are skipped.",
+      f4h: "Suno WAV / MP3",
+      f4p: "Direct Suno AI and audio links download as-is without transcoding. Embedded og:audio tags are parsed automatically.",
+      f5h: "Local yt-dlp helper",
+      f5p: "Optional 127.0.0.1 helper fetches protected videos using your local Chrome cookies without sending URLs to third-party sites.",
+      inst_h: "One-minute install", inst_l: "No account, no build step, no telemetry.",
+      s1h: "Download ZIP", s1p: "Grab the VideoLoader 5.0.0 archive from GitHub Releases and unpack the folder.",
+      s2h: "Developer mode", s2p1: "Open", s2p2: "and toggle Developer Mode in the top right.",
+      s3h: "Load unpacked", s3p: "Click “Load unpacked” and choose the folder containing manifest.json.",
+      s4h: "Pin the icon", s4p: "Pin VideoLoader to your toolbar. Firefox: about:debugging → Load Temporary Add-on.",
+      faq_h: "Questions", faq_l: "Quick answers on privacy, file checks, and the local helper.",
+      q1: "Is this really an extension, not an installer?",
+      a1: "Yes. It installs in your browser in under a minute, writes nothing to your OS, and uninstalls in two clicks.",
+      q2: "Do my links or history leave my machine?",
+      a2: "No. Everything runs locally inside your browser with zero external fonts or trackers. The optional helper binds strictly to 127.0.0.1.",
+      q3: "Why does it sometimes say no whole file was found?",
+      a3: "Some pages serve only segmented HLS/DASH streams. Rather than saving a broken fragment, VideoLoader tells you directly — try Auto-save or the local helper.",
+      q4: "What is new in version 5.0.0?",
+      a4: "A redesigned tactile soft-neumorphic UI in Light and Dark themes, one-tap URL capture, a live cancelable progress card, and hardened core security.",
+      foot_popup: "Popup Preview", foot_rel: "Releases", foot_don: "Support ♥",
+      d_ph: "https://…mp4 or YouTube / TikTok / Instagram",
+      d_idle: "No active downloads",
+      d_clear: "Clear",
+      d_dl: "Downloading",
+      d_done: "Downloaded",
+      d_hist: "Downloaded",
+      d_show: "Show",
+      d_auto: "Auto-save while watching videos",
+      d_of: "of",
+      d_mb: "MB",
+      d_sec: "sec left",
+    }
+  };
+
+  let curLang = "ru";
+  let curTheme = "light";
+  let paused = false;
+  let elapsedMs = 0;
+  let lastTs = 0;
+
+  const CYCLE_MS = 9600;
+  const SAMPLE_URL = "https://www.instagram.com/reel/Brand_film_final/";
+  const TOTAL_MB = 24.0;
+
+  const demoEl = document.getElementById("live-demo");
+  const dLang = document.getElementById("d-lang");
+  const dThL = document.getElementById("d-th-l");
+  const dThD = document.getElementById("d-th-d");
+  const dUrl = document.getElementById("d-url");
+  const dUrlPill = document.getElementById("d-url-pill");
+  const dIdleTxt = document.getElementById("d-idle-txt");
+  const dMeta = document.getElementById("d-fmeta");
+  const dPct = document.getElementById("d-pct");
+  const dBar = document.getElementById("d-bar");
+  const dHistTitle = document.getElementById("d-hist-title");
+  const dHistTime = document.getElementById("d-hist-time");
+  const dHistShow = document.getElementById("d-hist-show");
+  const dClear = document.getElementById("d-clear");
+  const dMerged = document.getElementById("d-merged");
+  const dAuto = document.getElementById("d-auto");
+  const toggleBtn = document.getElementById("demo-toggle");
+  const replayBtn = document.getElementById("demo-replay");
+
+  function applyLang(lang) {
+    curLang = I18N[lang] ? lang : "ru";
+    const dict = I18N[curLang];
+    document.documentElement.lang = curLang;
+    document.querySelectorAll("[data-i]").forEach((el) => {
+      const k = el.getAttribute("data-i");
+      if (k === "demo_pause") {
+        el.textContent = paused ? dict.demo_play : dict.demo_pause;
+      } else if (dict[k] !== undefined) {
+        el.textContent = dict[k];
+      }
+    });
+    document.querySelectorAll("[data-site-lang]").forEach((b) => {
+      b.classList.toggle("on", b.getAttribute("data-site-lang") === curLang);
+    });
+    dLang.textContent = curLang.toUpperCase();
+    dClear.textContent = dict.d_clear;
+    dAuto.textContent = dict.d_auto;
+    dHistTitle.textContent = dict.d_hist;
+    dHistShow.textContent = dict.d_show;
+    dHistTime.textContent = `${TOTAL_MB.toFixed(0)} ${dict.d_mb} · 20:14`;
+    renderDemoFrame(elapsedMs);
+  }
+
+  function applyTheme(theme) {
+    curTheme = theme === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", curTheme);
+    document.querySelectorAll("[data-site-theme]").forEach((b) => {
+      b.classList.toggle("on", b.getAttribute("data-site-theme") === curTheme);
+    });
+    dThL.classList.toggle("on", curTheme === "light");
+    dThD.classList.toggle("on", curTheme === "dark");
+  }
+
+  function renderDemoFrame(ms) {
+    const dict = I18N[curLang];
+    const t = ((ms % CYCLE_MS) + CYCLE_MS) % CYCLE_MS;
+
+    // 0..950ms: Idle
+    // 950..1500ms: URL pill pressed & URL pasted
+    // 1500..4700ms: Downloading 0% -> 99% with ripples + merged button
+    // 4700..6300ms: Done ✓ Downloaded
+    // 6300..8700ms: Downloaded file shown in unified middle list + full-width Clear button
+    // 8700..9600ms: Back to idle rest
+    if (t < 950) {
+      demoEl.setAttribute("data-phase", "idle");
+      dUrl.textContent = dict.d_ph;
+      dUrl.classList.remove("has-url");
+      dUrlPill.classList.remove("pressed");
+      dIdleTxt.textContent = dict.d_idle;
+    } else if (t < 1500) {
+      demoEl.setAttribute("data-phase", "idle");
+      dUrlPill.classList.toggle("pressed", t < 1220);
+      dUrl.textContent = SAMPLE_URL;
+      dUrl.classList.add("has-url");
+      dIdleTxt.textContent = dict.d_idle;
+    } else if (t < 4700) {
+      demoEl.setAttribute("data-phase", "busy");
+      dUrlPill.classList.remove("pressed");
+      dUrl.textContent = SAMPLE_URL;
+      dUrl.classList.add("has-url");
+      const raw = Math.min(1, (t - 1500) / 3150);
+      const eased = 1 - Math.pow(1 - raw, 1.45);
+      const pct = Math.min(99, Math.round(eased * 100));
+      const curMb = (TOTAL_MB * (pct / 100)).toFixed(1);
+      const secLeft = Math.max(1, Math.ceil((4700 - t) / 900));
+      dPct.textContent = pct + "%";
+      dBar.style.width = pct + "%";
+      dMeta.textContent = `MP4 · ${curMb} ${dict.d_of} ${TOTAL_MB.toFixed(0)} ${dict.d_mb} · ${secLeft} ${dict.d_sec}`;
+      dMerged.textContent = `${dict.d_dl} ${pct}%`;
+    } else if (t < 6300) {
+      demoEl.setAttribute("data-phase", "done");
+      dUrlPill.classList.remove("pressed");
+      dUrl.textContent = SAMPLE_URL;
+      dUrl.classList.add("has-url");
+      dPct.textContent = "100%";
+      dBar.style.width = "100%";
+      dMeta.textContent = `${dict.d_done} · ${TOTAL_MB.toFixed(0)} ${dict.d_mb}`;
+      dMerged.textContent = dict.d_done;
+    } else if (t < 8700) {
+      demoEl.setAttribute("data-phase", "history");
+      dUrlPill.classList.remove("pressed");
+      dUrl.textContent = SAMPLE_URL;
+      dUrl.classList.add("has-url");
+    } else {
+      demoEl.setAttribute("data-phase", "idle");
+      dUrlPill.classList.remove("pressed");
+      dUrl.textContent = dict.d_ph;
+      dUrl.classList.remove("has-url");
+      dIdleTxt.textContent = dict.d_idle;
+    }
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(80, ts - lastTs);
+    lastTs = ts;
+    if (!paused) {
+      elapsedMs = (elapsedMs + dt) % CYCLE_MS;
+      renderDemoFrame(elapsedMs);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll("[data-site-lang]").forEach((b) => {
+    b.addEventListener("click", () => applyLang(b.getAttribute("data-site-lang")));
+  });
+
+  document.querySelectorAll("[data-site-theme]").forEach((b) => {
+    b.addEventListener("click", () => applyTheme(b.getAttribute("data-site-theme")));
+  });
+
+  toggleBtn.addEventListener("click", () => {
+    paused = !paused;
+    const dict = I18N[curLang];
+    toggleBtn.textContent = paused ? dict.demo_play : dict.demo_pause;
+  });
+
+  replayBtn.addEventListener("click", () => {
+    paused = false;
+    elapsedMs = 960;
+    const dict = I18N[curLang];
+    toggleBtn.textContent = dict.demo_pause;
+    renderDemoFrame(elapsedMs);
+  });
+
+  window.__vlPromoDemo = {
+    setTime(ms) {
+      elapsedMs = Number(ms) || 0;
+      renderDemoFrame(elapsedMs);
+    },
+    setPaused(flag) {
+      paused = !!flag;
+      const dict = I18N[curLang];
+      toggleBtn.textContent = paused ? dict.demo_play : dict.demo_pause;
+    },
+  };
+
+  applyTheme("light");
+  applyLang("ru");
+  elapsedMs = 2100;
+  renderDemoFrame(elapsedMs);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
